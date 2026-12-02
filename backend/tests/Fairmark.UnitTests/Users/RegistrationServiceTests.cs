@@ -1,3 +1,4 @@
+using Fairmark.Application.Authentication;
 using Fairmark.Application.Common.Exceptions;
 using Fairmark.Application.Users;
 using Fairmark.Domain.Users;
@@ -13,7 +14,8 @@ public class RegistrationServiceTests
 
     public RegistrationServiceTests()
     {
-        _service = new RegistrationService(_users, new FakePasswordHasher(), new FixedTimeProvider());
+        _service = new RegistrationService(
+            _users, new FakePasswordHasher(), new FakeAccessTokenService(), new FixedTimeProvider());
     }
 
     [Fact]
@@ -29,12 +31,13 @@ public class RegistrationServiceTests
     }
 
     [Fact]
-    public async Task RegisterAsync_ReturnsTheNewAccount()
+    public async Task RegisterAsync_ReturnsTheNewAccountAndItsToken()
     {
         var result = await _service.RegisterAsync(CreateCommand(), TestContext.Current.CancellationToken);
 
         var user = Assert.Single(_users.Saved);
-        Assert.Equal(new UserDto(user.Id, "Olena", "Koval", "olena@example.com", SystemRole.Student), result);
+        Assert.Equal(new UserDto(user.Id, "Olena", "Koval", "olena@example.com", SystemRole.Student), result.User);
+        Assert.Equal($"token of {user.Id}", result.AccessToken.Value);
     }
 
     [Fact]
@@ -68,6 +71,9 @@ public class RegistrationServiceTests
         public Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken) =>
             Task.FromResult(email == ExistingEmail);
 
+        public Task<User?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
+            Task.FromResult(Saved.SingleOrDefault(user => user.Id == id));
+
         public Task AddAsync(User user, CancellationToken cancellationToken)
         {
             Saved.Add(user);
@@ -78,6 +84,11 @@ public class RegistrationServiceTests
     private sealed class FakePasswordHasher : IUserPasswordHasher
     {
         public string Hash(string password) => $"hash of {password}";
+    }
+
+    private sealed class FakeAccessTokenService : IAccessTokenService
+    {
+        public AccessToken Create(Guid userId) => new($"token of {userId}", Now);
     }
 
     private sealed class FixedTimeProvider : TimeProvider

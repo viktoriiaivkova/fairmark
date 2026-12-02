@@ -1,15 +1,17 @@
+using Fairmark.Application.Authentication;
 using Fairmark.Application.Common.Exceptions;
 using Fairmark.Domain.Users;
 
 namespace Fairmark.Application.Users;
 
-/// <summary>Registers new accounts (FM-26).</summary>
+/// <summary>Registers new accounts and logs the new user in (FM-26).</summary>
 public sealed class RegistrationService(
     IUserRepository users,
     IUserPasswordHasher passwordHasher,
+    IAccessTokenService accessTokens,
     TimeProvider timeProvider)
 {
-    public async Task<UserDto> RegisterAsync(RegisterUserCommand command, CancellationToken cancellationToken)
+    public async Task<AuthResult> RegisterAsync(RegisterUserCommand command, CancellationToken cancellationToken)
     {
         // User.Register trims the email, so the check must look for the trimmed one too.
         var email = command.Email.Trim();
@@ -28,6 +30,6 @@ public sealed class RegistrationService(
 
         await users.AddAsync(user, cancellationToken);
 
-        return UserDto.From(user);
+        return new AuthResult(accessTokens.Create(user.Id), UserDto.From(user));
     }
 }

@@ -1,12 +1,26 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Fairmark.Api.Authentication;
 using Fairmark.Api.ErrorHandling;
 using Fairmark.Api.Health;
+using Fairmark.Application.Users;
 using Fairmark.Infrastructure;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+// Enums in JSON are snake_case text, as in the database: "student", not 0.
+var enumConverter = new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower);
+
+builder.Services
+    .AddControllers(options =>
+        // Field errors use the JSON names: "firstName", not "FirstName".
+        options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()))
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(enumConverter));
+
+// The OpenAPI document reads these JSON settings, not the ones of the controllers.
+builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(enumConverter));
 builder.Services.AddOpenApi();
 
 // Every error response is ProblemDetails (ADR-002, section 5).
@@ -15,6 +29,8 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 builder.Services.AddHealthChecks();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<RegistrationService>();
+builder.Services.AddScoped<UserService>();
 builder.Services.AddInfrastructure();
 builder.Services.AddJwtAuthentication();
 

@@ -13,6 +13,9 @@ public sealed class UserRepository(AppDbContext dbContext) : IUserRepository
     public Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken) =>
         dbContext.Users.AnyAsync(user => user.Email == email, cancellationToken);
 
+    public Task<User?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
+        dbContext.Users.SingleOrDefaultAsync(user => user.Id == id, cancellationToken);
+
     public async Task AddAsync(User user, CancellationToken cancellationToken)
     {
         dbContext.Users.Add(user);

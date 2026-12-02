@@ -4,4 +4,5 @@ namespace Fairmark.Application.Users;
 public static class UserErrorCodes
 {
     public const string EmailTaken = "email_taken";
+    public const string UserNotFound = "user_not_found";
 }
