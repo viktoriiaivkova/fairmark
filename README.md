@@ -109,6 +109,8 @@ npm test               # Vitest (npm run test:watch for watch mode)
 npm run build          # production build into dist/
 ```
 
+How to add interface texts in Ukrainian and English: [frontend/README.md](frontend/README.md).
+
 The dev server forwards every request under `/api` to the API on `http://localhost:5188`, so the
 web app and the API share one origin. To work on both, run the API and the dev server in two terminals.
 
