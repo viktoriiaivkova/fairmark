@@ -1,5 +1,7 @@
 # Fairmark
 
+[![CI](https://github.com/viktoriiaivkova/fairmark/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/viktoriiaivkova/fairmark/actions/workflows/ci.yml)
+
 Fairmark is a web app for student team projects that makes each member's
 individual contribution transparent and fairly assessable — combining objective
 activity data with calibrated peer review into an explainable contribution index.
@@ -102,6 +104,17 @@ npm run build          # production build into dist/
 
 The dev server forwards every request under `/api` to the API on `http://localhost:5188`, so the
 web app and the API share one origin. To work on both, run the API and the dev server in two terminals.
+
+## Continuous integration
+
+GitHub Actions runs the [CI workflow](.github/workflows/ci.yml) on every pull request to `main` and
+on every push to `main`:
+
+- **backend** — restore, build, unit tests, integration tests (PostgreSQL started by Testcontainers)
+- **frontend** — `npm ci`, lint, type check, Vitest, build
+
+Both jobs are required status checks: a pull request can be merged only when they pass.
+End-to-end tests (Playwright) will be added with the first complete user flows.
 
 ## How this project is run
 
