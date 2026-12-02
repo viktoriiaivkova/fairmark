@@ -1,0 +1,26 @@
+import { postJson } from '../api/client'
+
+export interface User {
+  id: string
+  firstName: string
+  lastName: string
+  email: string
+  systemRole: 'student' | 'teacher' | 'admin'
+}
+
+/** What the API returns when the user is logged in. */
+export interface Session {
+  accessToken: { value: string; expiresAt: string }
+  user: User
+}
+
+export interface RegisterData {
+  firstName: string
+  lastName: string
+  email: string
+  password: string
+}
+
+export function register(data: RegisterData): Promise<Session> {
+  return postJson<Session>('/api/auth/register', data)
+}

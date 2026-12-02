@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { MemoryRouter } from 'react-router'
 import App from '../App'
 import en from './en.json'
 import i18n from './i18n'
@@ -27,7 +28,7 @@ describe('Localization', () => {
   })
 
   it('shows Ukrainian by default', () => {
-    render(<App />)
+    render(<App />, { wrapper: MemoryRouter })
 
     expect(screen.getByText(uk.home.welcome)).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('uk')
@@ -35,7 +36,7 @@ describe('Localization', () => {
 
   it('switches the language and back', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    render(<App />, { wrapper: MemoryRouter })
 
     await user.click(screen.getByRole('button', { name: 'EN' }))
 
@@ -50,7 +51,7 @@ describe('Localization', () => {
 
   it('opens in the saved language after a reload', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    render(<App />, { wrapper: MemoryRouter })
     await user.click(screen.getByRole('button', { name: 'EN' }))
 
     // Loads the module again, as the browser does after a reload.
@@ -76,7 +77,7 @@ describe('Localization', () => {
 
     try {
       const user = userEvent.setup()
-      render(<App />)
+      render(<App />, { wrapper: MemoryRouter })
       await user.click(screen.getByRole('button', { name: 'EN' }))
 
       expect(screen.getByText(en.home.welcome)).toBeInTheDocument()

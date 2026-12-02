@@ -1,19 +1,21 @@
-import { useTranslation } from 'react-i18next'
+import { Navigate, Route, Routes } from 'react-router'
+import RegisterPage from './auth/RegisterPage'
+import SessionProvider from './auth/SessionProvider'
+import HomePage from './home/HomePage'
 import LanguageSwitcher from './i18n/LanguageSwitcher'
 
 function App() {
-  const { t } = useTranslation()
-
   return (
-    <>
+    <SessionProvider>
       <header>
         <LanguageSwitcher />
       </header>
-      <main>
-        <h1>Fairmark</h1>
-        <p>{t('home.welcome')}</p>
-      </main>
-    </>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </SessionProvider>
   )
 }
 
