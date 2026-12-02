@@ -1,4 +1,8 @@
+using Fairmark.Application.Authentication;
+using Fairmark.Application.Users;
 using Fairmark.Infrastructure.Persistence;
+using Fairmark.Infrastructure.Persistence.Repositories;
+using Fairmark.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,6 +38,10 @@ public static class DependencyInjection
         // /health tries to connect to the database through AppDbContext (same connection string as the app).
         services.AddHealthChecks()
             .AddDbContextCheck<AppDbContext>(name: DatabaseHealthCheckName);
+
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddSingleton<IUserPasswordHasher, UserPasswordHasher>();
+        services.AddSingleton<IAccessTokenService, JwtAccessTokenService>();
 
         return services;
     }

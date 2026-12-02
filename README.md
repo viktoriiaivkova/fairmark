@@ -56,6 +56,13 @@ docker compose up -d --wait
 
 # The API reads its connection string from user secrets (Development). Use the values from .env:
 dotnet user-secrets set "ConnectionStrings:Default" "Host=127.0.0.1;Port=5433;Database=fairmark;Username=fairmark;Password=<your password>" --project backend/src/Fairmark.Api
+
+# Create the tables:
+dotnet ef database update --project backend/src/Fairmark.Infrastructure --startup-project backend/src/Fairmark.Api
+
+# The API signs access tokens with a secret key. Generate a random one (PowerShell):
+$bytes = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+dotnet user-secrets set "Jwt:SigningKey" ([Convert]::ToBase64String($bytes)) --project backend/src/Fairmark.Api
 ```
 
 Day to day:
