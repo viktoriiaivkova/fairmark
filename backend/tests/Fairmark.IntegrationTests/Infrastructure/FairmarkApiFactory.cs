@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Fairmark.Infrastructure;
 using Fairmark.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
@@ -20,6 +21,9 @@ public sealed class FairmarkApiFactory : WebApplicationFactory<Program>, IAsyncL
 {
     // The same major version as the local database in Docker Compose (FM-45).
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:18-alpine").Build();
+
+    // A new random key for every test run, so no key is stored in the repository.
+    private static readonly string JwtSigningKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
 
     public async ValueTask InitializeAsync()
     {
@@ -45,6 +49,7 @@ public sealed class FairmarkApiFactory : WebApplicationFactory<Program>, IAsyncL
         builder.UseEnvironment("Testing");
         builder.UseSetting(
             $"ConnectionStrings:{DependencyInjection.ConnectionStringName}", _database.GetConnectionString());
+        builder.UseSetting("Jwt:SigningKey", JwtSigningKey);
 
         // Controllers that exist only in the test project (see TestErrorsController).
         builder.ConfigureTestServices(services =>

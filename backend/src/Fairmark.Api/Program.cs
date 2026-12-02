@@ -1,3 +1,4 @@
+using Fairmark.Api.Authentication;
 using Fairmark.Api.ErrorHandling;
 using Fairmark.Api.Health;
 using Fairmark.Infrastructure;
@@ -13,7 +14,9 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 builder.Services.AddHealthChecks();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddInfrastructure();
+builder.Services.AddJwtAuthentication();
 
 var app = builder.Build();
 
@@ -26,7 +29,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseAuthorization();
+app.UseAuthentication();    // who sent the request (JWT)
+app.UseAuthorization();     // may they do this
 
 app.MapControllers();
 app.MapHealthChecks("/health", new HealthCheckOptions

@@ -1,3 +1,4 @@
+using Fairmark.Application.Authentication;
 using Fairmark.Application.Users;
 using Fairmark.Infrastructure.Persistence;
 using Fairmark.Infrastructure.Persistence.Repositories;
@@ -40,6 +41,7 @@ public static class DependencyInjection
 
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddSingleton<IUserPasswordHasher, UserPasswordHasher>();
+        services.AddSingleton<IAccessTokenService, JwtAccessTokenService>();
 
         return services;
     }
