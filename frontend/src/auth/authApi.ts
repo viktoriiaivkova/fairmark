@@ -24,3 +24,12 @@ export interface RegisterData {
 export function register(data: RegisterData): Promise<Session> {
   return postJson<Session>('/api/auth/register', data)
 }
+
+export interface LoginData {
+  email: string
+  password: string
+}
+
+export function login(data: LoginData): Promise<Session> {
+  return postJson<Session>('/api/auth/login', data)
+}

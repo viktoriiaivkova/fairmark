@@ -1,14 +1,12 @@
-using Fairmark.Application.Authentication;
 using Fairmark.Application.Common.Exceptions;
 using Fairmark.Application.Users;
 using Fairmark.Domain.Users;
+using Fairmark.UnitTests.Fakes;
 
 namespace Fairmark.UnitTests.Users;
 
 public class RegistrationServiceTests
 {
-    private static readonly DateTimeOffset Now = new(2026, 12, 2, 10, 0, 0, TimeSpan.Zero);
-
     private readonly FakeUserRepository _users = new();
     private readonly RegistrationService _service;
 
@@ -27,7 +25,7 @@ public class RegistrationServiceTests
         Assert.Equal(SystemRole.Student, user.SystemRole);
         Assert.Equal(UserStatus.Active, user.Status);
         Assert.Equal("hash of test-password", user.PasswordHash);
-        Assert.Equal(Now, user.CreatedAt);
+        Assert.Equal(FixedTimeProvider.Now, user.CreatedAt);
     }
 
     [Fact]
@@ -60,39 +58,4 @@ public class RegistrationServiceTests
         Email = email,
         Password = "test-password",
     };
-
-    // Fakes: simple stand-ins, so the service is tested without a database and real hashing.
-    private sealed class FakeUserRepository : IUserRepository
-    {
-        public string? ExistingEmail { get; set; }
-
-        public List<User> Saved { get; } = [];
-
-        public Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken) =>
-            Task.FromResult(email == ExistingEmail);
-
-        public Task<User?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
-            Task.FromResult(Saved.SingleOrDefault(user => user.Id == id));
-
-        public Task AddAsync(User user, CancellationToken cancellationToken)
-        {
-            Saved.Add(user);
-            return Task.CompletedTask;
-        }
-    }
-
-    private sealed class FakePasswordHasher : IUserPasswordHasher
-    {
-        public string Hash(string password) => $"hash of {password}";
-    }
-
-    private sealed class FakeAccessTokenService : IAccessTokenService
-    {
-        public AccessToken Create(Guid userId) => new($"token of {userId}", Now);
-    }
-
-    private sealed class FixedTimeProvider : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => Now;
-    }
 }

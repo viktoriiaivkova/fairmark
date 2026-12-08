@@ -6,7 +6,7 @@ namespace Fairmark.Api.ErrorHandling;
 
 /// <summary>
 /// Turns exceptions into ProblemDetails responses (ADR-002, section 5).
-/// Exceptions from the Application layer become 403 / 404 / 409 with their machine-readable code;
+/// Exceptions from the Application layer become 401 / 403 / 404 / 409 with their machine-readable code;
 /// anything else is an unexpected error: 500 with the code <c>internal_error</c>, details only in the log.
 /// </summary>
 public sealed class GlobalExceptionHandler(
@@ -20,6 +20,7 @@ public sealed class GlobalExceptionHandler(
     {
         var (status, code) = exception switch
         {
+            UnauthorizedException e => (StatusCodes.Status401Unauthorized, e.Code),
             NotFoundException e => (StatusCodes.Status404NotFound, e.Code),
             ForbiddenException e => (StatusCodes.Status403Forbidden, e.Code),
             ConflictException e => (StatusCodes.Status409Conflict, e.Code),

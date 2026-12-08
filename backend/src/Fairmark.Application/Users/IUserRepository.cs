@@ -10,6 +10,9 @@ public interface IUserRepository
 
     Task<User?> FindByIdAsync(Guid id, CancellationToken cancellationToken);
 
+    /// <summary>The account with this email, or null. Letter case is ignored.</summary>
+    Task<User?> FindByEmailAsync(string email, CancellationToken cancellationToken);
+
     /// <summary>Saves a new account.</summary>
     /// <exception cref="Common.Exceptions.ConflictException">
     /// Another request has just taken the same email (code <see cref="UserErrorCodes.EmailTaken"/>).

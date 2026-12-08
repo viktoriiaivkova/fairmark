@@ -61,4 +61,7 @@ public sealed class User
             SystemRole.Student,
             UserStatus.Active,
             createdAt);
+
+    /// <summary>Blocks the account: the user can no longer log in (BR-13, FM-27 AC-3).</summary>
+    public void Block() => Status = UserStatus.Blocked;
 }

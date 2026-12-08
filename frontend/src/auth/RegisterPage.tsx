@@ -1,6 +1,6 @@
 import { type FormEvent, type HTMLAttributes, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
 import { errorKey } from '../i18n/errorKey'
 import { register } from './authApi'
@@ -102,6 +102,9 @@ function RegisterPage() {
           {t('register.submit')}
         </button>
       </form>
+      <p>
+        {t('register.haveAccount')} <Link to="/login">{t('register.login')}</Link>
+      </p>
     </main>
   )
 }

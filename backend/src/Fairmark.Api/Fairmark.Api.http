@@ -17,3 +17,12 @@ Content-Type: application/json
   "email": "olena@example.com",
   "password": "test-password"
 }
+
+### Log in (FM-27)
+POST {{Fairmark.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "olena@example.com",
+  "password": "test-password"
+}

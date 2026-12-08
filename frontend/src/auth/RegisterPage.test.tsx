@@ -64,17 +64,19 @@ describe('Register page', () => {
     vi.unstubAllGlobals()
   })
 
-  it('opens from the home page', async () => {
+  it('opens from the Login page and links back to it', async () => {
     const user = userEvent.setup()
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/login']}>
         <App />
       </MemoryRouter>,
     )
 
-    await user.click(screen.getByRole('link', { name: en.home.register }))
-
+    await user.click(screen.getByRole('link', { name: en.login.register }))
     expect(screen.getByRole('heading', { name: en.register.title })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: en.register.login }))
+    expect(screen.getByRole('heading', { name: en.login.title })).toBeInTheDocument()
   })
 
   it('logs the new user in and opens the home page', async () => {
@@ -84,7 +86,7 @@ describe('Register page', () => {
     await user.click(submit())
 
     expect(await screen.findByText('Hello, Olena Koval!')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: en.home.register })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: en.register.title })).not.toBeInTheDocument()
     const [url, request] = fetchMock.mock.calls[0]
     expect(url).toBe('/api/auth/register')
     expect(request?.method).toBe('POST')
