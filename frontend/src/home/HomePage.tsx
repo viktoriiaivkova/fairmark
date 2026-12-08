@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 import { useSession } from '../auth/sessionContext'
 
+/** Shown only to logged-in users (see RequireSession). */
 function HomePage() {
   const { t } = useTranslation()
   const { session } = useSession()
@@ -9,18 +9,13 @@ function HomePage() {
   return (
     <main>
       <h1>Fairmark</h1>
-      {session ? (
+      {session && (
         <p>
           {t('home.greeting', {
             firstName: session.user.firstName,
             lastName: session.user.lastName,
           })}
         </p>
-      ) : (
-        <>
-          <p>{t('home.welcome')}</p>
-          <Link to="/register">{t('home.register')}</Link>
-        </>
       )}
     </main>
   )

@@ -8,7 +8,7 @@ import i18n from './i18n'
 import { defaultLanguage, loadLanguage } from './languages'
 import uk from './uk.json'
 
-/** All keys of a translation file, for example "home.welcome". */
+/** All keys of a translation file, for example "login.title". */
 function keysOf(texts: object, prefix = ''): string[] {
   return Object.entries(texts).flatMap(([key, value]) =>
     typeof value === 'object' ? keysOf(value, `${prefix}${key}.`) : [`${prefix}${key}`],
@@ -30,7 +30,7 @@ describe('Localization', () => {
   it('shows Ukrainian by default', () => {
     render(<App />, { wrapper: MemoryRouter })
 
-    expect(screen.getByText(uk.home.welcome)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: uk.login.title })).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('uk')
   })
 
@@ -40,13 +40,13 @@ describe('Localization', () => {
 
     await user.click(screen.getByRole('button', { name: 'EN' }))
 
-    expect(screen.getByText(en.home.welcome)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: en.login.title })).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('en')
     expect(screen.getByRole('button', { name: 'EN' })).toHaveAttribute('aria-pressed', 'true')
 
     await user.click(screen.getByRole('button', { name: 'UA' }))
 
-    expect(screen.getByText(uk.home.welcome)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: uk.login.title })).toBeInTheDocument()
   })
 
   it('opens in the saved language after a reload', async () => {
@@ -80,7 +80,7 @@ describe('Localization', () => {
       render(<App />, { wrapper: MemoryRouter })
       await user.click(screen.getByRole('button', { name: 'EN' }))
 
-      expect(screen.getByText(en.home.welcome)).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: en.login.title })).toBeInTheDocument()
       expect(loadLanguage()).toBe('uk')
     } finally {
       getItem.mockRestore()

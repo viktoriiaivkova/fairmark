@@ -3,8 +3,6 @@
     "label": "Language"
   },
   "home": {
-    "welcome": "Welcome to Fairmark",
-    "register": "Register",
     "greeting": "Hello, {{firstName}} {{lastName}}!"
   },
   "register": {
@@ -13,7 +11,9 @@
     "lastName": "Last name",
     "email": "Email",
     "password": "Password",
-    "submit": "Register"
+    "submit": "Register",
+    "haveAccount": "Already have an account?",
+    "login": "Log in"
   },
   "errors": {
     "required": "This field is required",
@@ -21,6 +21,16 @@
     "email_invalid": "Enter a valid email",
     "email_taken": "An account with this email already exists",
     "password_length": "The password must be 8–128 characters long",
-    "unexpected": "Something went wrong. Please try again."
+    "unexpected": "Something went wrong. Please try again.",
+    "invalid_credentials": "Incorrect email or password",
+    "account_blocked": "Your account is blocked. Contact the administrator."
+  },
+  "login": {
+    "title": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Log in",
+    "noAccount": "Don't have an account?",
+    "register": "Register"
   }
 }

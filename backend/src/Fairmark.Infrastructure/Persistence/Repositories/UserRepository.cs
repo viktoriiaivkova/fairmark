@@ -16,6 +16,10 @@ public sealed class UserRepository(AppDbContext dbContext) : IUserRepository
     public Task<User?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
         dbContext.Users.SingleOrDefaultAsync(user => user.Id == id, cancellationToken);
 
+    // citext again: "Olena@Example.com" finds "olena@example.com".
+    public Task<User?> FindByEmailAsync(string email, CancellationToken cancellationToken) =>
+        dbContext.Users.SingleOrDefaultAsync(user => user.Email == email, cancellationToken);
+
     public async Task AddAsync(User user, CancellationToken cancellationToken)
     {
         dbContext.Users.Add(user);
