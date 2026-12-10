@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import type { Session } from './authApi'
 import { GuestOnly, RequireSession } from './RouteGuards'
@@ -18,7 +18,14 @@ const session: Session = {
 
 function openAt(path: string, current: Session | null) {
   render(
-    <SessionContext.Provider value={{ session: current, setSession: () => {} }}>
+    <SessionContext.Provider
+      value={{
+        session: current,
+        sessionExpired: false,
+        signIn: vi.fn(),
+        authorizedRequest: vi.fn(),
+      }}
+    >
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route element={<GuestOnly />}>

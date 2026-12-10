@@ -1,13 +1,14 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { MemoryRouter } from 'react-router'
 import App from '../App'
 import en from '../i18n/en.json'
 import i18n from '../i18n/i18n'
 import uk from '../i18n/uk.json'
+import { answer, stubApi } from '../test/api'
 
-const fetchMock = vi.fn<typeof fetch>()
+let fetchMock: ReturnType<typeof stubApi>
 
 const valid = {
   firstName: 'Olena',
@@ -27,10 +28,6 @@ const session = {
   },
 }
 
-function answer(status: number, body: unknown) {
-  return new Response(JSON.stringify(body), { status })
-}
-
 function field(name: keyof typeof valid) {
   return screen.getByLabelText(en.register[name])
 }
@@ -43,6 +40,7 @@ async function openAndFill(changes: Partial<typeof valid> = {}) {
       <App />
     </MemoryRouter>,
   )
+  await screen.findByRole('heading', { name: en.register.title })
   const values = { ...valid, ...changes }
   for (const name of Object.keys(values) as (keyof typeof valid)[]) {
     await user.click(field(name))
@@ -55,13 +53,8 @@ const submit = () => screen.getByRole('button', { name: en.register.submit })
 
 describe('Register page', () => {
   beforeEach(async () => {
-    fetchMock.mockReset()
-    vi.stubGlobal('fetch', fetchMock)
+    fetchMock = stubApi()
     await i18n.changeLanguage('en')
-  })
-
-  afterEach(() => {
-    vi.unstubAllGlobals()
   })
 
   it('opens from the Login page and links back to it', async () => {
@@ -72,7 +65,7 @@ describe('Register page', () => {
       </MemoryRouter>,
     )
 
-    await user.click(screen.getByRole('link', { name: en.login.register }))
+    await user.click(await screen.findByRole('link', { name: en.login.register }))
     expect(screen.getByRole('heading', { name: en.register.title })).toBeInTheDocument()
 
     await user.click(screen.getByRole('link', { name: en.register.login }))

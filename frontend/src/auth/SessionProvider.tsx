@@ -1,16 +1,37 @@
-import { type ReactNode, useState } from 'react'
-import type { Session } from './authApi'
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react'
 import { SessionContext } from './sessionContext'
+import { createSessionStore } from './sessionStore'
 
 /**
- * Keeps the logged-in user and the access token in memory only (Architecture Overview).
- * A page reload forgets them until FM-28 is done.
+ * Gives the pages the logged-in user and the access token (in memory only, Architecture Overview).
+ * When the app opens, it first asks the API to renew the session with the refresh cookie,
+ * so a reload or a reopened browser keeps the user signed in (FM-28 AC-1).
  */
 function SessionProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null)
+  // One store per app. useState with a function creates it on the first render only.
+  const [store] = useState(createSessionStore)
+  // Re-renders the pages whenever the store changes (sign in, renewal, expiry).
+  const state = useSyncExternalStore(store.subscribe, store.getState)
+
+  useEffect(() => {
+    void store.restore()
+  }, [store])
+
+  // Until the API answers, it is not known which pages the user may see: show nothing rather
+  // than flash the Login page at a signed-in user.
+  if (state.status === 'restoring') return null
 
   return (
-    <SessionContext.Provider value={{ session, setSession }}>{children}</SessionContext.Provider>
+    <SessionContext.Provider
+      value={{
+        session: state.session,
+        sessionExpired: state.sessionExpired,
+        signIn: store.signIn,
+        authorizedRequest: store.authorizedRequest,
+      }}
+    >
+      {children}
+    </SessionContext.Provider>
   )
 }
 

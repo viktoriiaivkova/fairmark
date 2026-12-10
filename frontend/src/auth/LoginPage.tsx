@@ -16,7 +16,7 @@ const formErrorCodes = ['invalid_credentials', 'account_blocked']
 function LoginPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { setSession } = useSession()
+  const { signIn, sessionExpired } = useSession()
   const [form, setForm] = useState(emptyForm)
   // Codes, not texts: when the language changes, the errors are translated again.
   const [errors, setErrors] = useState<Partial<Record<LoginField, string>>>({})
@@ -38,7 +38,7 @@ function LoginPage() {
 
     setIsSending(true)
     try {
-      setSession(await login(data))
+      signIn(await login(data))
       await navigate('/') // AC-4
     } catch (error) {
       const code = error instanceof ApiError ? error.code : undefined
@@ -78,6 +78,8 @@ function LoginPage() {
   return (
     <main>
       <h1>{t('login.title')}</h1>
+      {/* FM-28 AC-4. Hidden after an error, so only one message is shown at a time. */}
+      {sessionExpired && !formError && <p role="status">{t('login.sessionExpired')}</p>}
       <form noValidate onSubmit={(event) => void handleSubmit(event)}>
         {/* type="text": with type="email" the browser may change what the user typed. */}
         {renderField('email', 'text', 'email')}

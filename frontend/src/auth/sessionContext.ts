@@ -1,10 +1,14 @@
 import { createContext, useContext } from 'react'
 import type { Session } from './authApi'
+import type { SessionStore } from './sessionStore'
 
 interface SessionContextValue {
   /** null = the visitor is a guest. */
   session: Session | null
-  setSession: (session: Session | null) => void
+  /** The session ended because it could not be renewed; Login shows a message (FM-28 AC-4). */
+  sessionExpired: boolean
+  signIn: (session: Session) => void
+  authorizedRequest: SessionStore['authorizedRequest']
 }
 
 export const SessionContext = createContext<SessionContextValue | null>(null)

@@ -8,9 +8,9 @@ namespace Fairmark.Application.Authentication;
 public sealed class LoginService(
     IUserRepository users,
     IUserPasswordHasher passwordHasher,
-    IAccessTokenService accessTokens)
+    SessionService sessions)
 {
-    public async Task<AuthResult> LoginAsync(LoginCommand command, CancellationToken cancellationToken)
+    public async Task<AuthSession> LoginAsync(LoginCommand command, CancellationToken cancellationToken)
     {
         // AC-1: trimmed; the database compares emails case-insensitively (citext).
         var user = await users.FindByEmailAsync(command.Email.Trim(), cancellationToken);
@@ -31,6 +31,7 @@ public sealed class LoginService(
             throw new ForbiddenException(AuthErrorCodes.AccountBlocked, $"User {user.Id} is blocked.");
         }
 
-        return new AuthResult(accessTokens.Create(user.Id), UserDto.From(user));
+        // A new session; sessions in other browsers stay as they are (FM-28 AC-6).
+        return await sessions.StartAsync(user, cancellationToken);
     }
 }

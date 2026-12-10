@@ -18,7 +18,9 @@ public class LoginServiceTests
 
     public LoginServiceTests()
     {
-        _service = new LoginService(_users, _hasher, new FakeAccessTokenService());
+        var sessions = new SessionService(
+            new FakeRefreshTokenRepository(), _users, new FakeAccessTokenService(), new FixedTimeProvider());
+        _service = new LoginService(_users, _hasher, sessions);
         _olena = User.Register("Olena", "Koval", "olena@example.com", _hasher.Hash(Password), FixedTimeProvider.Now);
         _users.Saved.Add(_olena);
     }
@@ -28,7 +30,7 @@ public class LoginServiceTests
     [InlineData("  Olena@Example.COM ")] // AC-1: trimmed and case-insensitive
     public async Task LoginAsync_WithCorrectCredentials_ReturnsTheUserAndToken(string email)
     {
-        var result = await LoginAsync(email, Password);
+        var result = (await LoginAsync(email, Password)).Result;
 
         Assert.Equal(UserDto.From(_olena), result.User);
         Assert.Equal($"token of {_olena.Id}", result.AccessToken.Value);
@@ -67,7 +69,7 @@ public class LoginServiceTests
         Assert.Equal(AuthErrorCodes.InvalidCredentials, exception.Code);
     }
 
-    private Task<AuthResult> LoginAsync(string email, string password) =>
+    private Task<AuthSession> LoginAsync(string email, string password) =>
         _service.LoginAsync(
             new LoginCommand { Email = email, Password = password }, TestContext.Current.CancellationToken);
 }

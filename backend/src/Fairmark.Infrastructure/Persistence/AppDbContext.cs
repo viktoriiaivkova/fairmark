@@ -1,3 +1,4 @@
+using Fairmark.Domain.Authentication;
 using Fairmark.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,6 +8,8 @@ namespace Fairmark.Infrastructure.Persistence;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
+
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

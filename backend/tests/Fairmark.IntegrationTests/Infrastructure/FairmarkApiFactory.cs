@@ -35,10 +35,13 @@ public sealed class FairmarkApiFactory : WebApplicationFactory<Program>, IAsyncL
         await dbContext.Database.MigrateAsync();
     }
 
-    /// <summary>An HTTP client for the in-memory API that asks for JSON, like the web application does.</summary>
+    /// <summary>
+    /// An HTTP client for the in-memory API that asks for JSON, like the web application does.
+    /// It keeps no cookies: tests read and send the refresh cookie themselves (see <see cref="RefreshCookie"/>).
+    /// </summary>
     public HttpClient CreateApiClient()
     {
-        var client = CreateClient();
+        var client = CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
         client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
         return client;
     }

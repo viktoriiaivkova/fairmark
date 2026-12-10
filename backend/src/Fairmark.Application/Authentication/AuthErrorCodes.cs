@@ -8,4 +8,7 @@ public static class AuthErrorCodes
 
     /// <summary>The credentials are correct, but the account is blocked (FM-27 AC-3, BR-09).</summary>
     public const string AccountBlocked = "account_blocked";
+
+    /// <summary>The session cannot be renewed: no refresh token, or it is no longer valid (FM-28 AC-4).</summary>
+    public const string SessionExpired = "session_expired";
 }
