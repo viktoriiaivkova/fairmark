@@ -23,6 +23,7 @@ function openAt(path: string, current: Session | null) {
         session: current,
         sessionExpired: false,
         signIn: vi.fn(),
+        signOut: vi.fn(),
         authorizedRequest: vi.fn(),
       }}
     >

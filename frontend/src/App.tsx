@@ -3,6 +3,7 @@ import LoginPage from './auth/LoginPage'
 import RegisterPage from './auth/RegisterPage'
 import { GuestOnly, RequireSession } from './auth/RouteGuards'
 import SessionProvider from './auth/SessionProvider'
+import UserMenu from './auth/UserMenu'
 import HomePage from './home/HomePage'
 import LanguageSwitcher from './i18n/LanguageSwitcher'
 
@@ -11,6 +12,7 @@ function App() {
     <SessionProvider>
       <header>
         <LanguageSwitcher />
+        <UserMenu />
       </header>
       <Routes>
         {/* Routes without a path only check access and then show the page inside them. */}

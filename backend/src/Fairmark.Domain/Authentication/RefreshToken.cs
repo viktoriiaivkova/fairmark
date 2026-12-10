@@ -60,4 +60,7 @@ public sealed class RefreshToken
     /// within the grace period does not make the grace period longer.
     /// </summary>
     public void MarkReplaced(DateTimeOffset now) => ReplacedAt ??= now;
+
+    /// <summary>Cancels the token for good, for example on logout (FM-29). The first moment is kept.</summary>
+    public void Revoke(DateTimeOffset now) => RevokedAt ??= now;
 }

@@ -38,3 +38,8 @@ export function login(data: LoginData): Promise<Session> {
 export function refresh(): Promise<Session> {
   return postJson<Session>('/api/auth/refresh')
 }
+
+/** Ends the session of this browser (FM-29). The API also removes the refresh cookie. */
+export function logout(): Promise<void> {
+  return postJson<void>('/api/auth/logout')
+}

@@ -1,5 +1,5 @@
 import { ApiError, type JsonRequest, requestJson } from '../api/client'
-import { refresh, type Session } from './authApi'
+import { logout, refresh, type Session } from './authApi'
 
 export interface SessionState {
   /** restoring: the app has just opened and asks the API whether a session exists. */
@@ -17,6 +17,13 @@ export interface SessionStore {
   restore(): Promise<void>
   signIn(session: Session): void
   /**
+   * Logs out in this browser (FM-29): the API ends the session, and every open tab of the app
+   * forgets the user (AC-4).
+   */
+  signOut(): Promise<void>
+  /** Starts listening to the other tabs. Returns the function that stops it. */
+  connect(): () => void
+  /**
    * A request in the name of the signed-in user. If the access token has run out (401), the session is
    * renewed once and the request is repeated, so the user does not notice (FM-28 AC-3).
    */
@@ -29,6 +36,10 @@ export interface SessionStore {
 // Not a secret: only remembers that this browser had a session, so that a failed renewal
 // can say "your session has expired" instead of showing Login without a word.
 const hadSessionKey = 'fairmark.hadSession'
+
+// Tabs of the same browser and origin talk over this channel (FM-29 AC-4).
+const channelName = 'fairmark.session'
+const signedOutMessage = 'signedOut'
 
 function rememberSession(had: boolean) {
   try {
@@ -70,6 +81,20 @@ export function createSessionStore(): SessionStore {
     setState({ status: 'signedOut', session: null, sessionExpired: expired })
   }
 
+  function forget() {
+    rememberSession(false)
+    setState({ status: 'signedOut', session: null, sessionExpired: false })
+  }
+
+  function tellOtherTabs(message: string) {
+    // Older browsers have no BroadcastChannel: other tabs then notice at their next request,
+    // when the API refuses to renew the session.
+    if (typeof BroadcastChannel === 'undefined') return
+    const channel = new BroadcastChannel(channelName)
+    channel.postMessage(message)
+    channel.close()
+  }
+
   function renew(): Promise<Session | null> {
     renewal ??= refresh()
       .then((session) => {
@@ -107,6 +132,28 @@ export function createSessionStore(): SessionStore {
     },
 
     signIn,
+
+    async signOut() {
+      try {
+        await logout()
+      } catch {
+        // The API cannot be reached. The user still leaves this device; the cookie may stay
+        // until it expires, but the access token is gone from memory.
+      } finally {
+        forget()
+        tellOtherTabs(signedOutMessage)
+      }
+    },
+
+    connect() {
+      if (typeof BroadcastChannel === 'undefined') return () => {}
+      // A channel does not receive its own messages, only those of other tabs.
+      const channel = new BroadcastChannel(channelName)
+      channel.onmessage = (event: MessageEvent) => {
+        if (event.data === signedOutMessage && state.status === 'signedIn') forget()
+      }
+      return () => channel.close()
+    },
 
     async authorizedRequest<TResponse>(
       url: string,

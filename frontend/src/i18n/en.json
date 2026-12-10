@@ -33,5 +33,9 @@
     "noAccount": "Don't have an account?",
     "register": "Register",
     "sessionExpired": "Your session has expired. Please log in again."
+  },
+  "userMenu": {
+    "label": "User menu",
+    "logout": "Log out"
   }
 }

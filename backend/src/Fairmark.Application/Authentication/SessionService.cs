@@ -49,6 +49,33 @@ public sealed class SessionService(
         return await IssueAsync(user, token.SessionId, now, cancellationToken);
     }
 
+    /// <summary>
+    /// Ends the session the refresh token belongs to (FM-29): every token of that browser is revoked,
+    /// also one still in its grace period, so none of them can renew the session again (AC-3).
+    /// Sessions in other browsers stay active (AC-5). An unknown or missing token changes nothing.
+    /// </summary>
+    public async Task EndAsync(string? refreshToken, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(refreshToken))
+        {
+            return;
+        }
+
+        var token = await refreshTokens.FindByHashAsync(RefreshTokenValue.Hash(refreshToken), cancellationToken);
+        if (token is null)
+        {
+            return;
+        }
+
+        var now = timeProvider.GetUtcNow();
+        foreach (var sessionToken in await refreshTokens.FindActiveInSessionAsync(token.SessionId, cancellationToken))
+        {
+            sessionToken.Revoke(now);
+        }
+
+        await refreshTokens.SaveChangesAsync(cancellationToken);
+    }
+
     private async Task<AuthSession> IssueAsync(
         User user, Guid sessionId, DateTimeOffset now, CancellationToken cancellationToken)
     {

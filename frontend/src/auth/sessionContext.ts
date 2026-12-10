@@ -8,6 +8,7 @@ interface SessionContextValue {
   /** The session ended because it could not be renewed; Login shows a message (FM-28 AC-4). */
   sessionExpired: boolean
   signIn: (session: Session) => void
+  signOut: () => Promise<void>
   authorizedRequest: SessionStore['authorizedRequest']
 }
 
