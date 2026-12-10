@@ -40,6 +40,7 @@ public static class DependencyInjection
             .AddDbContextCheck<AppDbContext>(name: DatabaseHealthCheckName);
 
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddSingleton<IUserPasswordHasher, UserPasswordHasher>();
         services.AddSingleton<IAccessTokenService, JwtAccessTokenService>();
 

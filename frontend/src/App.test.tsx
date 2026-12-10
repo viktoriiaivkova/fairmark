@@ -19,15 +19,15 @@ describe('App', () => {
   })
 
   // FM-27 AC-5: a guest sees only Login and Register.
-  it.each(['/', '/some/unknown/page'])('sends a guest from %s to Login', (path) => {
+  it.each(['/', '/some/unknown/page'])('sends a guest from %s to Login', async (path) => {
     openAt(path)
 
-    expect(screen.getByRole('heading', { name: en.login.title })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: en.login.title })).toBeInTheDocument()
   })
 
-  it('lets a guest open Register', () => {
+  it('lets a guest open Register', async () => {
     openAt('/register')
 
-    expect(screen.getByRole('heading', { name: en.register.title })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: en.register.title })).toBeInTheDocument()
   })
 })

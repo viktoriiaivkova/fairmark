@@ -8,10 +8,10 @@ namespace Fairmark.Application.Users;
 public sealed class RegistrationService(
     IUserRepository users,
     IUserPasswordHasher passwordHasher,
-    IAccessTokenService accessTokens,
+    SessionService sessions,
     TimeProvider timeProvider)
 {
-    public async Task<AuthResult> RegisterAsync(RegisterUserCommand command, CancellationToken cancellationToken)
+    public async Task<AuthSession> RegisterAsync(RegisterUserCommand command, CancellationToken cancellationToken)
     {
         // User.Register trims the email, so the check must look for the trimmed one too.
         var email = command.Email.Trim();
@@ -30,6 +30,6 @@ public sealed class RegistrationService(
 
         await users.AddAsync(user, cancellationToken);
 
-        return new AuthResult(accessTokens.Create(user.Id), UserDto.From(user));
+        return await sessions.StartAsync(user, cancellationToken);
     }
 }

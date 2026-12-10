@@ -20,15 +20,30 @@ interface ProblemDetails {
   errors?: FieldErrors
 }
 
+export interface JsonRequest {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+  body?: unknown
+  /** The access token for the Authorization header. */
+  accessToken?: string
+}
+
 /**
- * Sends JSON and returns the JSON answer.
+ * Sends a request and returns the JSON answer (undefined for an empty one).
  * Throws ApiError if the API reports an error, and another error if it cannot be reached.
+ * Cookies go with the request automatically: the web app and the API share one origin.
  */
-export async function postJson<TResponse>(url: string, body: unknown): Promise<TResponse> {
+export async function requestJson<TResponse>(
+  url: string,
+  { method = 'GET', body, accessToken }: JsonRequest = {},
+): Promise<TResponse> {
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`
+
   const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify(body),
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
   })
 
   if (!response.ok) {
@@ -36,7 +51,13 @@ export async function postJson<TResponse>(url: string, body: unknown): Promise<T
     throw new ApiError(response.status, problem.code, problem.errors ?? {})
   }
 
-  return (await response.json()) as TResponse
+  const text = await response.text()
+  return (text === '' ? undefined : JSON.parse(text)) as TResponse
+}
+
+/** Sends JSON with POST and returns the JSON answer. */
+export function postJson<TResponse>(url: string, body?: unknown): Promise<TResponse> {
+  return requestJson<TResponse>(url, { method: 'POST', body })
 }
 
 async function readProblem(response: Response): Promise<ProblemDetails> {

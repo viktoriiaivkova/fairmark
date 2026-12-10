@@ -26,3 +26,6 @@ Content-Type: application/json
   "email": "olena@example.com",
   "password": "test-password"
 }
+
+### Renew the session (FM-28). Sends the fairmark_refresh cookie set by register or login.
+POST {{Fairmark.Api_HostAddress}}/api/auth/refresh

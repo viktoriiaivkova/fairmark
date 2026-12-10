@@ -31,6 +31,7 @@
     "password": "Password",
     "submit": "Log in",
     "noAccount": "Don't have an account?",
-    "register": "Register"
+    "register": "Register",
+    "sessionExpired": "Your session has expired. Please log in again."
   }
 }

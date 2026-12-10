@@ -27,10 +27,10 @@ describe('Localization', () => {
     await i18n.changeLanguage(defaultLanguage)
   })
 
-  it('shows Ukrainian by default', () => {
+  it('shows Ukrainian by default', async () => {
     render(<App />, { wrapper: MemoryRouter })
 
-    expect(screen.getByRole('heading', { name: uk.login.title })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: uk.login.title })).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('uk')
   })
 
@@ -38,21 +38,21 @@ describe('Localization', () => {
     const user = userEvent.setup()
     render(<App />, { wrapper: MemoryRouter })
 
-    await user.click(screen.getByRole('button', { name: 'EN' }))
+    await user.click(await screen.findByRole('button', { name: 'EN' }))
 
-    expect(screen.getByRole('heading', { name: en.login.title })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: en.login.title })).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('en')
     expect(screen.getByRole('button', { name: 'EN' })).toHaveAttribute('aria-pressed', 'true')
 
-    await user.click(screen.getByRole('button', { name: 'UA' }))
+    await user.click(await screen.findByRole('button', { name: 'UA' }))
 
-    expect(screen.getByRole('heading', { name: uk.login.title })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: uk.login.title })).toBeInTheDocument()
   })
 
   it('opens in the saved language after a reload', async () => {
     const user = userEvent.setup()
     render(<App />, { wrapper: MemoryRouter })
-    await user.click(screen.getByRole('button', { name: 'EN' }))
+    await user.click(await screen.findByRole('button', { name: 'EN' }))
 
     // Loads the module again, as the browser does after a reload.
     vi.resetModules()
@@ -78,9 +78,9 @@ describe('Localization', () => {
     try {
       const user = userEvent.setup()
       render(<App />, { wrapper: MemoryRouter })
-      await user.click(screen.getByRole('button', { name: 'EN' }))
+      await user.click(await screen.findByRole('button', { name: 'EN' }))
 
-      expect(screen.getByRole('heading', { name: en.login.title })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: en.login.title })).toBeInTheDocument()
       expect(loadLanguage()).toBe('uk')
     } finally {
       getItem.mockRestore()

@@ -1,12 +1,13 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { MemoryRouter } from 'react-router'
 import App from '../App'
 import en from '../i18n/en.json'
 import i18n from '../i18n/i18n'
+import { answer, stubApi } from '../test/api'
 
-const fetchMock = vi.fn<typeof fetch>()
+let fetchMock: ReturnType<typeof stubApi>
 
 const session = {
   accessToken: { value: 'token', expiresAt: '2026-12-02T10:15:00Z' },
@@ -17,10 +18,6 @@ const session = {
     email: 'olena@example.com',
     systemRole: 'student',
   },
-}
-
-function answer(status: number, body: unknown) {
-  return new Response(JSON.stringify(body), { status })
 }
 
 const email = () => screen.getByLabelText(en.login.email)
@@ -35,6 +32,7 @@ async function openAndFill(emailText = 'olena@example.com', passwordText = 'test
       <App />
     </MemoryRouter>,
   )
+  await screen.findByRole('heading', { name: en.login.title })
   await user.click(email())
   if (emailText !== '') await user.paste(emailText)
   await user.click(password())
@@ -44,13 +42,8 @@ async function openAndFill(emailText = 'olena@example.com', passwordText = 'test
 
 describe('Login page', () => {
   beforeEach(async () => {
-    fetchMock.mockReset()
-    vi.stubGlobal('fetch', fetchMock)
+    fetchMock = stubApi()
     await i18n.changeLanguage('en')
-  })
-
-  afterEach(() => {
-    vi.unstubAllGlobals()
   })
 
   it('logs the user in and opens the home page', async () => {

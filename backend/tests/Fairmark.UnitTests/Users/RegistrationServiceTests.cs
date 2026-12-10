@@ -1,3 +1,4 @@
+using Fairmark.Application.Authentication;
 using Fairmark.Application.Common.Exceptions;
 using Fairmark.Application.Users;
 using Fairmark.Domain.Users;
@@ -12,8 +13,10 @@ public class RegistrationServiceTests
 
     public RegistrationServiceTests()
     {
-        _service = new RegistrationService(
-            _users, new FakePasswordHasher(), new FakeAccessTokenService(), new FixedTimeProvider());
+        var clock = new FixedTimeProvider();
+        var sessions = new SessionService(
+            new FakeRefreshTokenRepository(), _users, new FakeAccessTokenService(), clock);
+        _service = new RegistrationService(_users, new FakePasswordHasher(), sessions, clock);
     }
 
     [Fact]
@@ -29,13 +32,15 @@ public class RegistrationServiceTests
     }
 
     [Fact]
-    public async Task RegisterAsync_ReturnsTheNewAccountAndItsToken()
+    public async Task RegisterAsync_ReturnsTheNewAccountAndItsTokens()
     {
-        var result = await _service.RegisterAsync(CreateCommand(), TestContext.Current.CancellationToken);
+        var session = await _service.RegisterAsync(CreateCommand(), TestContext.Current.CancellationToken);
+        var result = session.Result;
 
         var user = Assert.Single(_users.Saved);
         Assert.Equal(new UserDto(user.Id, "Olena", "Koval", "olena@example.com", SystemRole.Student), result.User);
         Assert.Equal($"token of {user.Id}", result.AccessToken.Value);
+        Assert.NotEmpty(session.RefreshToken.Value);
     }
 
     [Fact]

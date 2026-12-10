@@ -33,3 +33,8 @@ export interface LoginData {
 export function login(data: LoginData): Promise<Session> {
   return postJson<Session>('/api/auth/login', data)
 }
+
+/** Renews the session with the refresh cookie (FM-28): a new access token and a new cookie. */
+export function refresh(): Promise<Session> {
+  return postJson<Session>('/api/auth/refresh')
+}

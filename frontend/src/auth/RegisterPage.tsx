@@ -32,7 +32,7 @@ const emptyForm = { firstName: '', lastName: '', email: '', password: '' }
 function RegisterPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { setSession } = useSession()
+  const { signIn } = useSession()
   const [form, setForm] = useState(emptyForm)
   // Codes, not texts: when the language changes, the errors are translated again.
   const [errors, setErrors] = useState<RegisterErrors>({})
@@ -60,7 +60,7 @@ function RegisterPage() {
     setFormError(null)
     setIsSending(true)
     try {
-      setSession(await register(data))
+      signIn(await register(data))
       await navigate('/')
     } catch (error) {
       const fieldErrors = toFieldErrors(error)

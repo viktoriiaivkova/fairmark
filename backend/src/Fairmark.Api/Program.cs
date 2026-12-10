@@ -32,6 +32,7 @@ builder.Services.AddHealthChecks();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<RegistrationService>();
 builder.Services.AddScoped<LoginService>();
+builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddInfrastructure();
 builder.Services.AddJwtAuthentication();
