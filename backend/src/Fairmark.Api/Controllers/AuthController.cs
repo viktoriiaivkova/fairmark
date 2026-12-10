@@ -68,6 +68,22 @@ public sealed class AuthController(
         return session.Result;
     }
 
+    /// <summary>
+    /// Logs out in this browser (FM-29): the session of the refresh cookie is ended and the cookie removed.
+    /// No access token is needed: it may already have run out, and the cookie identifies the session.
+    /// Always succeeds, so logging out twice is not an error.
+    /// </summary>
+    [AllowAnonymous]
+    [HttpPost("logout")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Logout(CancellationToken cancellationToken)
+    {
+        await sessionService.EndAsync(RefreshTokenCookie.Read(Request), cancellationToken);
+        RefreshTokenCookie.Delete(Response);
+
+        return NoContent();
+    }
+
     /// <summary>The same ProblemDetails with a <c>code</c> that the exception handler writes (ADR-002, section 5).</summary>
     private ObjectResult ProblemWithCode(int status, string code)
     {

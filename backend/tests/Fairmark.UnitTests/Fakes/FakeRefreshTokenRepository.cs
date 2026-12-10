@@ -11,6 +11,11 @@ public sealed class FakeRefreshTokenRepository : IRefreshTokenRepository
     public Task<RefreshToken?> FindByHashAsync(string tokenHash, CancellationToken cancellationToken) =>
         Task.FromResult(Saved.SingleOrDefault(token => token.TokenHash == tokenHash));
 
+    public Task<IReadOnlyList<RefreshToken>> FindActiveInSessionAsync(
+        Guid sessionId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<RefreshToken>>(
+            Saved.Where(token => token.SessionId == sessionId && token.RevokedAt is null).ToList());
+
     public void Add(RefreshToken token) => Saved.Add(token);
 
     public Task SaveChangesAsync(CancellationToken cancellationToken) => Task.CompletedTask;

@@ -14,7 +14,9 @@ function SessionProvider({ children }: { children: ReactNode }) {
   const state = useSyncExternalStore(store.subscribe, store.getState)
 
   useEffect(() => {
+    const disconnect = store.connect()
     void store.restore()
+    return disconnect
   }, [store])
 
   // Until the API answers, it is not known which pages the user may see: show nothing rather
@@ -27,6 +29,7 @@ function SessionProvider({ children }: { children: ReactNode }) {
         session: state.session,
         sessionExpired: state.sessionExpired,
         signIn: store.signIn,
+        signOut: store.signOut,
         authorizedRequest: store.authorizedRequest,
       }}
     >

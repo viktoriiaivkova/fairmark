@@ -18,9 +18,12 @@ public static class RefreshCookie
         return header[(RefreshTokenCookie.Name.Length + 1)..header.IndexOf(';')];
     }
 
-    public static HttpRequestMessage RefreshRequest(string? token)
+    public static HttpRequestMessage RefreshRequest(string? token) => Request("/api/auth/refresh", token);
+
+    /// <summary>A POST that carries the refresh cookie, if a token is given.</summary>
+    public static HttpRequestMessage Request(string url, string? token)
     {
-        var request = new HttpRequestMessage(HttpMethod.Post, "/api/auth/refresh");
+        var request = new HttpRequestMessage(HttpMethod.Post, url);
         if (token is not null)
         {
             request.Headers.Add("Cookie", $"{RefreshTokenCookie.Name}={token}");
